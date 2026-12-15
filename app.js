@@ -57,11 +57,10 @@
   };
 
   var payments = {
-    client: null,
-    entitlement: "pro",
-    pkg: null,
+    config: null,
     loading: null,
-    purchasing: false,
+    sdkLoading: null,
+    buttonsRendered: false,
     creditsPerPurchase: 1,
   };
 
@@ -113,7 +112,9 @@
     paywallPrice: document.getElementById("paywallPrice"),
     paywallPlanTitle: document.getElementById("paywallPlanTitle"),
     paywallError: document.getElementById("paywallError"),
-    payBtn: document.getElementById("payBtn"),
+    paypalButtons: document.getElementById("paypalButtons"),
+    paypalLoading: document.getElementById("paypalLoading"),
+    payRetryBtn: document.getElementById("payRetryBtn"),
     paywallBackBtn: document.getElementById("paywallBackBtn"),
     restoreCodeValue: document.getElementById("restoreCodeValue"),
     copyCodeBtn: document.getElementById("copyCodeBtn"),
@@ -458,11 +459,6 @@
 
   /* ---------------- payments ---------------- */
 
-  function revenueCatSdk() {
-    var sdk = window.Purchases;
-    return sdk && sdk.Purchases ? sdk.Purchases : null;
-  }
-
   function getAppUserId() {
     var saved = null;
     try {
@@ -535,38 +531,82 @@
     return err;
   }
 
+  function formatPrice(value, currency) {
+    var amount = Number(value);
+    if (!isFinite(amount) || amount <= 0) return "—";
+
+    try {
+      return new Intl.NumberFormat("zh-Hant-TW", {
+        style: "currency",
+        currency: currency,
+      }).format(amount);
+    } catch (err) {
+      return currency + " " + value;
+    }
+  }
+
+  function loadPayPalSdk(clientId, currency) {
+    if (window.paypal && window.paypal.Buttons) {
+      return Promise.resolve(window.paypal);
+    }
+    if (payments.sdkLoading) return payments.sdkLoading;
+
+    payments.sdkLoading = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src =
+        "https://www.paypal.com/sdk/js?client-id=" +
+        encodeURIComponent(clientId) +
+        "&currency=" +
+        encodeURIComponent(currency) +
+        "&intent=capture&components=buttons";
+      script.onload = function () {
+        if (window.paypal && window.paypal.Buttons) {
+          resolve(window.paypal);
+        } else {
+          payments.sdkLoading = null;
+          reject(
+            paywallError("付款功能暫時無法使用，請檢查網路連線後再試一次。")
+          );
+        }
+      };
+      script.onerror = function () {
+        payments.sdkLoading = null;
+        reject(
+          paywallError("付款功能暫時無法使用，請檢查網路連線後再試一次。")
+        );
+      };
+      document.head.appendChild(script);
+    });
+
+    return payments.sdkLoading;
+  }
+
   function setupPayments() {
-    if (payments.client) return Promise.resolve(payments.client);
+    if (payments.config) return Promise.resolve(payments.config);
     if (payments.loading) return payments.loading;
 
-    payments.loading = fetch("/api/paywall-config")
+    payments.loading = fetch("/api/paywall-config", { cache: "no-store" })
       .then(function (response) {
         return response.json().then(function (data) {
           return { ok: response.ok, data: data };
         });
       })
       .then(function (result) {
-        var sdk = revenueCatSdk();
-        if (!sdk) {
-          throw paywallError(
-            "付款功能暫時無法使用，請檢查網路連線後再試一次。"
-          );
-        }
-
-        if (!result.ok || !result.data || !result.data.publicKey) {
+        var config = result.data;
+        if (!result.ok || !config || !config.ready || !config.clientId) {
           throw paywallError("付款功能尚未設定完成，請稍後再試。");
         }
 
-        payments.entitlement = result.data.entitlement || "pro";
-        if (result.data.creditsPerPurchase) {
-          payments.creditsPerPurchase = result.data.creditsPerPurchase;
+        if (config.creditsPerPurchase) {
+          payments.creditsPerPurchase = config.creditsPerPurchase;
         }
 
-        payments.client = sdk.configure({
-          apiKey: result.data.publicKey,
-          appUserId: getAppUserId(),
-        });
-        return payments.client;
+        return loadPayPalSdk(config.clientId, config.currency || "USD").then(
+          function () {
+            payments.config = config;
+            return config;
+          }
+        );
       })
       .catch(function (err) {
         payments.loading = null;
@@ -576,36 +616,8 @@
     return payments.loading;
   }
 
-  function hasEntitlement(customerInfo) {
-    var active =
-      customerInfo &&
-      customerInfo.entitlements &&
-      customerInfo.entitlements.active;
-
-    if (!active) return false;
-    return Object.keys(active).length > 0;
-  }
-
-  function pickPackage(offerings) {
-    var offering = offerings && offerings.current;
-    var packages = offering && offering.availablePackages;
-
-    if (!packages || packages.length === 0) return null;
-    return packages[0];
-  }
-
-  // The SDK moved the price around between versions, so accept both shapes.
-  function priceLabel(product) {
-    if (!product) return "—";
-    if (product.priceString) return product.priceString;
-    if (product.price && product.price.formattedPrice) {
-      return product.price.formattedPrice;
-    }
-    return "—";
-  }
-
-  // Reads the credit balance. The server also credits a paid purchase here,
-  // once per account, after checking it with RevenueCat.
+  // Reads the credit balance. Credits are added by the server after PayPal
+  // confirms a payment (or after a promo code).
   function fetchAccount() {
     return fetch(
       "/api/account?appUserId=" + encodeURIComponent(getAppUserId()),
@@ -631,31 +643,17 @@
       });
   }
 
-  // RevenueCat can take a moment to report a new purchase.
-  function waitForCredits(attempts) {
-    return fetchAccount().then(function (account) {
-      state.credits = account.credits || 0;
-      if (state.credits > 0) return true;
-      if (attempts <= 1) return false;
-
-      return new Promise(function (resolve) {
-        window.setTimeout(resolve, 2000);
-      }).then(function () {
-        return waitForCredits(attempts - 1);
-      });
-    });
-  }
-
   function openPaywall() {
-    payments.pkg = null;
     el.paywallError.hidden = true;
     el.paywallError.textContent = "";
     el.restoreError.hidden = true;
     el.promoError.hidden = true;
     el.paywallPrice.textContent = "—";
     el.restoreCodeValue.textContent = formatRestoreCode(getAppUserId());
-    el.payBtn.disabled = true;
-    el.payBtn.textContent = "正在載入…";
+    el.paypalButtons.hidden = true;
+    el.payRetryBtn.hidden = true;
+    el.paypalLoading.hidden = false;
+    el.paypalLoading.textContent = "正在載入付款方式…";
 
     showScreen("paywall");
 
@@ -669,40 +667,110 @@
           return null;
         }
 
-        return setupPayments()
-          .then(function (client) {
-            return client.getOfferings();
-          })
-          .then(showOffering);
+        return setupPayments().then(showPaymentMethod);
       })
       .catch(function (err) {
         showPaywallError(err);
       });
   }
 
-  function showOffering(offerings) {
-    var pkg = pickPackage(offerings);
-    if (!pkg) {
-      throw paywallError("目前無法載入付款方式，請稍後再試一次。");
-    }
-
-    payments.pkg = pkg;
-    el.paywallPrice.textContent = priceLabel(pkg.product);
+  function showPaymentMethod(config) {
+    el.paywallPrice.textContent = formatPrice(config.price, config.currency);
     el.paywallPlanTitle.textContent =
       payments.creditsPerPurchase > 1
         ? "可製作 " + payments.creditsPerPurchase + " 段影片"
         : "一段專屬影片";
-    el.payBtn.textContent = "付款並開始製作";
-    el.payBtn.disabled = false;
-  }
 
-  function switchPaymentsUser(id) {
-    if (!payments.client || !payments.client.changeUser) {
-      return Promise.resolve(null);
+    if (payments.buttonsRendered) {
+      el.paypalLoading.hidden = true;
+      el.paypalButtons.hidden = false;
+      return;
     }
-    return payments.client.changeUser(id).catch(function () {
-      return null;
-    });
+
+    el.paypalButtons.innerHTML = "";
+
+    window.paypal
+      .Buttons({
+        style: {
+          layout: "vertical",
+          color: "gold",
+          shape: "rect",
+          label: "paypal",
+          height: 48,
+          tagline: false,
+        },
+        createOrder: function () {
+          el.paywallError.hidden = true;
+
+          return fetch("/api/paypal-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ appUserId: getAppUserId() }),
+          }).then(function (response) {
+            return response.json().then(function (data) {
+              if (!response.ok || !data || !data.id) {
+                var message =
+                  (data && data.message) ||
+                  "我們無法開始付款，請再試一次。";
+                var err = paywallError(message);
+                showPaywallError(err);
+                throw err;
+              }
+              return data.id;
+            });
+          });
+        },
+        onApprove: function (data) {
+          el.paywallError.hidden = true;
+          el.paypalLoading.hidden = false;
+          el.paypalLoading.textContent = "正在確認付款…";
+
+          return fetch("/api/paypal-capture", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderId: data.orderID,
+              appUserId: getAppUserId(),
+            }),
+          })
+            .then(function (response) {
+              return response.json().then(function (result) {
+                return { ok: response.ok, data: result };
+              });
+            })
+            .then(function (result) {
+              if (!result.ok) {
+                throw paywallError(
+                  (result.data && result.data.message) ||
+                    "我們無法確認付款，請稍後再試一次。"
+                );
+              }
+
+              state.credits = result.data.credits || 0;
+              submitVideo();
+            })
+            .catch(function (err) {
+              el.paypalLoading.hidden = true;
+              showPaywallError(err);
+            });
+        },
+        onCancel: function () {
+          // Buyer closed the PayPal window. Nothing was charged.
+        },
+        onError: function (err) {
+          console.error("[paywall] paypal error", err);
+          showPaywallError(err && err.userFacing ? err : null);
+        },
+      })
+      .render(el.paypalButtons)
+      .then(function () {
+        payments.buttonsRendered = true;
+        el.paypalLoading.hidden = true;
+        el.paypalButtons.hidden = false;
+      })
+      .catch(function (err) {
+        showPaywallError(err);
+      });
   }
 
   function showRestoreError(message) {
@@ -724,11 +792,8 @@
     el.restoreBtn.disabled = true;
     el.restoreBtn.textContent = "正在取回…";
 
-    switchPaymentsUser(id)
-      .then(function () {
-        rememberAppUserId(id);
-        return fetchAccount();
-      })
+    rememberAppUserId(id);
+    fetchAccount()
       .then(function (account) {
         if (!account.credits) {
           throw paywallError(
@@ -741,7 +806,6 @@
         submitVideo();
       })
       .catch(function (err) {
-        switchPaymentsUser(previous);
         rememberAppUserId(previous);
         showRestoreError(
           err && err.userFacing
@@ -813,68 +877,11 @@
         ? err.message
         : "我們無法完成付款，請再試一次。";
     el.paywallError.hidden = false;
-    el.payBtn.disabled = false;
-    el.payBtn.textContent = payments.pkg ? "付款並開始製作" : "再試一次";
-  }
+    el.paypalLoading.hidden = true;
 
-  function buyAndStart() {
-    if (payments.purchasing) return;
-
-    if (!payments.pkg) {
-      openPaywall();
-      return;
+    if (!payments.buttonsRendered) {
+      el.payRetryBtn.hidden = false;
     }
-
-    var sdk = window.Purchases;
-    var cancelled =
-      sdk && sdk.ErrorCode ? sdk.ErrorCode.UserCancelledError : 1;
-
-    payments.purchasing = true;
-    el.paywallError.hidden = true;
-    el.payBtn.disabled = true;
-    el.payBtn.textContent = "正在處理付款…";
-
-    payments.client
-      .purchase({
-        rcPackage: payments.pkg,
-        selectedLocale: "zh-Hant",
-        defaultLocale: "zh-Hant",
-        skipSuccessPage: true,
-      })
-      .then(function (result) {
-        if (!result || !hasEntitlement(result.customerInfo)) {
-          throw paywallError(
-            "付款已完成，但我們還沒收到確認。請稍後重新整理頁面再試一次。"
-          );
-        }
-
-        el.payBtn.textContent = "正在開通額度…";
-
-        return waitForCredits(5).then(function (ok) {
-          payments.purchasing = false;
-
-          if (ok) {
-            submitVideo();
-            return;
-          }
-
-          throw paywallError(
-            "付款已完成，但額度還沒開通。請稍後再按一次付款按鈕。"
-          );
-        });
-      })
-      .catch(function (err) {
-        payments.purchasing = false;
-
-        // Closing the checkout is not an error; just show the button again.
-        if (err && err.errorCode === cancelled) {
-          el.payBtn.disabled = false;
-          el.payBtn.textContent = "付款並開始製作";
-          return;
-        }
-
-        showPaywallError(err);
-      });
   }
 
   /* ---------------- generating ---------------- */
@@ -1278,7 +1285,7 @@
     openPaywall();
   });
 
-  el.payBtn.addEventListener("click", buyAndStart);
+  el.payRetryBtn.addEventListener("click", openPaywall);
 
   el.restoreBtn.addEventListener("click", restoreAccount);
 

@@ -20,10 +20,10 @@ import {
 import { buildNarration } from "../lib/narration.js";
 import { buildPrompt } from "../lib/prompt.js";
 import { createVideoTask, uploadImage } from "../lib/kie.js";
-import { hasActiveEntitlement, isValidAppUserId } from "../lib/revenuecat.js";
 import {
   consumeCredit,
   ensureAccount,
+  isValidAppUserId,
   refundCredit,
 } from "../lib/credits.js";
 import { ApiError, getClientIp, readJsonBody, sendError } from "../lib/http.js";
@@ -51,18 +51,11 @@ export default async function handler(req, res) {
     const answers = validate(body);
     const supabase = getSupabase();
 
-    const paid = await hasActiveEntitlement(answers.appUserId);
-
     // Credits are the gate: one video costs one credit, and a purchase adds
-    // credits only once (see lib/credits.js).
-    const account = await ensureAccount(supabase, answers.appUserId, paid);
+    // credits only once (see api/paypal-capture.js and lib/credits.js).
+    const account = await ensureAccount(supabase, answers.appUserId);
     if (!account || account.credits < 1) {
-      throw new ApiError(
-        402,
-        paid
-          ? "你的影片額度已用完，請再購買一次。"
-          : "請先完成付款，才能開始製作影片。"
-      );
+      throw new ApiError(402, "請先完成付款，才能開始製作影片。");
     }
 
     const ipHash = hashIp(getClientIp(req));

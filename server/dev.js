@@ -16,6 +16,8 @@ import download from "../api/download.js";
 import paywallConfig from "../api/paywall-config.js";
 import account from "../api/account.js";
 import redeem from "../api/redeem.js";
+import paypalOrder from "../api/paypal-order.js";
+import paypalCapture from "../api/paypal-capture.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT) || 3000;
@@ -30,6 +32,8 @@ app.get("/api/download", download);
 app.get("/api/paywall-config", paywallConfig);
 app.get("/api/account", account);
 app.post("/api/redeem", redeem);
+app.post("/api/paypal-order", paypalOrder);
+app.post("/api/paypal-capture", paypalCapture);
 
 app.use(express.static(root, { dotfiles: "deny", index: "index.html" }));
 

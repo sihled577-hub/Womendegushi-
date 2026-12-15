@@ -16,7 +16,7 @@ create table if not exists public.videos (
   message text,
   photo_count integer not null default 0,
 
-  -- The account (RevenueCat app user id) that paid for this video
+  -- The account id that paid for this video
   app_user_id text,
   -- One credit is used per video; a failed video gives the credit back.
   credit_used boolean not null default false,
@@ -50,8 +50,8 @@ create index if not exists videos_app_user_id_created_at_idx
 
 alter table public.videos enable row level security;
 
--- One row per buyer. `id` is the RevenueCat app user id, which is also the
--- restore code the visitor can type on another device.
+-- One row per buyer. `id` is the account id, which is also the restore code
+-- the visitor can type on another device.
 create table if not exists public.accounts (
   id text primary key,
   -- How many videos this account may still make.
@@ -118,3 +118,21 @@ as $$
          updated_at = now()
    where id = p_user_id;
 $$;
+
+-- One row per PayPal order. The primary key makes a payment credit the
+-- account only once, even when the browser retries the capture call.
+create table if not exists public.purchases (
+  id text primary key,              -- PayPal order id
+  app_user_id text not null,
+  capture_id text,                  -- PayPal capture id
+  amount_value text not null,       -- e.g. "199" for TWD, "7.99" for USD
+  currency text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists purchases_app_user_id_idx
+  on public.purchases (app_user_id);
+
+alter table public.purchases enable row level security;
+
+-- No policies on purpose: only the server (service role key) can read or write.

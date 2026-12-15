@@ -1,6 +1,9 @@
 import { getSupabase } from "../lib/db.js";
-import { addCredits, ensureAccount } from "../lib/credits.js";
-import { isValidAppUserId } from "../lib/revenuecat.js";
+import {
+  addCredits,
+  ensureAccount,
+  isValidAppUserId,
+} from "../lib/credits.js";
 import { findPromoCode, normalizePromoCode } from "../lib/promo.js";
 import { ApiError, readJsonBody, sendError } from "../lib/http.js";
 
@@ -40,7 +43,7 @@ export default async function handler(req, res) {
     }
 
     const supabase = getSupabase();
-    await ensureAccount(supabase, appUserId, false);
+    await ensureAccount(supabase, appUserId);
 
     if (promo.maxUses !== Infinity) {
       const { count, error } = await supabase

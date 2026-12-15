@@ -1214,6 +1214,21 @@ input[aria-invalid="true"] {
   margin-top: 20px;
 }
 
+.paypal-buttons {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  z-index: 0;
+}
+
+.paypal-loading {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
+}
+
 #paywall .field-error {
   margin-top: 16px;
 }

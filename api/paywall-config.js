@@ -1,12 +1,14 @@
 import {
-  getEntitlementId,
-  revenueCatPublicKey,
-} from "../lib/revenuecat.js";
+  paypalClientId,
+  paypalCurrency,
+  paypalPrice,
+  paymentsReady,
+} from "../lib/paypal.js";
 import { creditsPerPurchase } from "../lib/credits.js";
 
 /**
  * Public settings the browser needs for the paywall.
- * The Web Billing public key is safe to expose; the secret key stays server-side.
+ * The PayPal Client ID is safe to expose; the Client Secret stays server-side.
  */
 export default function handler(req, res) {
   if (req.method !== "GET") {
@@ -16,9 +18,23 @@ export default function handler(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
 
+  let ready = paymentsReady();
+  let price = "";
+  if (ready) {
+    try {
+      price = paypalPrice();
+    } catch (err) {
+      console.error("[paywall-config]", err.message);
+      ready = false;
+    }
+  }
+
   return res.status(200).json({
-    publicKey: revenueCatPublicKey(),
-    entitlement: getEntitlementId(),
+    provider: "paypal",
+    clientId: paypalClientId(),
+    currency: paypalCurrency(),
+    price,
     creditsPerPurchase: creditsPerPurchase(),
+    ready,
   });
 }

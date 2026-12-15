@@ -813,9 +813,11 @@
 
           <p class="field-error" id="paywallError" hidden></p>
 
-          <div class="actions paywall-actions">
-            <button type="button" class="btn btn-primary" id="payBtn" disabled>
-              正在載入…
+          <div class="actions paywall-actions paywall-buy">
+            <div id="paypalButtons" class="paypal-buttons" hidden></div>
+            <p class="paypal-loading" id="paypalLoading">正在載入付款方式…</p>
+            <button type="button" class="btn btn-primary" id="payRetryBtn" hidden>
+              再試一次
             </button>
             <button type="button" class="btn btn-secondary" id="paywallBackBtn">
               回去修改
@@ -823,7 +825,7 @@
           </div>
 
           <p class="hint">
-            付款由 RevenueCat 安全處理。付款完成後，請留在這個頁面，直到影片做好。
+            付款由 PayPal 安全處理。付款完成後，請留在這個頁面，直到影片做好。
           </p>
 
           <details class="paywall-account" id="promoDetails">
@@ -1130,10 +1132,6 @@
       </p>
     </noscript>
 
-    <script
-      src="https://cdn.jsdelivr.net/npm/@revenuecat/purchases-js@1.82.0/dist/Purchases.umd.js"
-      defer
-    ></script>
     <script src="/app.js" defer></script>
     <script src="/snow.js" defer></script>
   </body>
