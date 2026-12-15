@@ -1,0 +1,30 @@
+{
+  "name": "christmas-video-maker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A simple, large-print Christmas video maker powered by kie.ai and Supabase.",
+  "scripts": {
+    "dev": "node server/dev.js",
+    "start": "node server/dev.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "app.js",
+  "directories": {
+    "example": "examples",
+    "lib": "lib"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

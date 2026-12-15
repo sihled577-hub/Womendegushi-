@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#b5121b" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="只要幾個簡單步驟，用你自己的照片製作一段充滿心意的影片。"
+    />
+    <title>我們的故事</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Noto+Sans+TC:wght@400;500&amp;family=Noto+Serif+TC:wght@600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23b5121b'/%3E%3Cg fill='none' stroke='%23fff8ee' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/g%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+    <a class="skip-link" href="#main">跳至主要內容</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <svg
+          class="icon brand-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M12 7v14" />
+          <path
+            d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+          />
+        </svg>
+        <span>我們的故事</span>
+        <span class="brand-note" aria-hidden="true">Merry Christmas</span>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="card" id="card">
+        <!-- ============ STEP-BY-STEP QUESTIONS ============ -->
+        <section id="wizard" aria-labelledby="stepTitle">
+          <div class="progress">
+            <p class="progress-label" id="progressLabel">第 1 步，共 8 步</p>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="1"
+              aria-valuemax="8"
+              aria-valuenow="1"
+              aria-labelledby="progressLabel"
+            >
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <form id="form" novalidate>
+            <!-- Step 1 -->
+            <section class="step step-cover" data-step="1">
+              <div class="cover-hero">
+                <svg
+                  class="cover-pines"
+                  viewBox="0 0 440 300"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M96 28 158 144h-32l58 100H6l58-100H32Z"
+                    fill="#8e1018"
+                  />
+                  <rect x="86" y="244" width="20" height="42" rx="3" fill="#7d0d13" />
+                  <path
+                    d="M310 88l52 98h-27l47 80H238l47-80h-27Z"
+                    fill="#8e1018"
+                  />
+                  <rect x="302" y="266" width="16" height="34" rx="3" fill="#7d0d13" />
+                </svg>
+
+                <div class="cover-copy">
+                  <p class="cover-script" aria-hidden="true">Merry Christmas</p>
+                  <h1 id="stepTitle" tabindex="-1">這段影片，<br />要送給誰？</h1>
+                  <p class="lead">
+                    先選一個，不用打字。選好之後，我們再一起把這段影片完成。
+                  </p>
+                </div>
+
+                <aside class="sample" aria-label="範例影片">
+                  <div class="sample-toolbar">
+                    <p class="sample-label">範例影片</p>
+                    <div
+                      class="sample-switch"
+                      id="sampleSwitch"
+                      role="group"
+                      aria-label="切換範例影片"
+                    >
+                      <button
+                        type="button"
+                        class="sample-option is-active"
+                        data-sample="fireplace"
+                        aria-pressed="true"
+                      >
+                        壁爐旁
+                      </button>
+                      <button
+                        type="button"
+                        class="sample-option"
+                        data-sample="snow"
+                        aria-pressed="false"
+                      >
+                        雪中的小鎮
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="sample-frame">
+                    <video
+                      id="samplePlayer"
+                      src="/examples/fireplace.mp4"
+                      controls
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="/examples/fireplace.jpg"
+                      aria-label="範例影片：壁爐旁"
+                    >
+                      你的瀏覽器不支援影片播放。
+                    </video>
+                  </div>
+
+                  <p class="sample-note">你的照片和祝福會加進影片裡。</p>
+                </aside>
+              </div>
+
+              <div
+                class="picker-grid"
+                id="recipientGrid"
+                role="radiogroup"
+                aria-label="這段影片要送給誰"
+              >
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="partner" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的另一半</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想讓他笑一下</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="child" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的孩子</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想陪他一起長大</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="friend" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的好朋友</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想跟他說聲謝謝</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="parents" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的父母</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想告訴他們我愛你</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="friends" />
+                  <span class="picker-top">
+                    <span class="picker-title">幾位朋友</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想一起回味好時光</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="grandparents" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的祖父母</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想陪他們說說話</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="mom" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的媽媽</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想讓她覺得窩心</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="dad" />
+                  <span class="picker-top">
+                    <span class="picker-title">我的爸爸</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">想跟他說辛苦了</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="recipient" value="other" />
+                  <span class="picker-top">
+                    <span class="picker-title">其他</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">心裡的那個人</span>
+                </label>
+              </div>
+              <p class="field-error" id="recipientPickError" hidden></p>
+            </section>
+
+            <!-- Step 2 -->
+            <section class="step" data-step="2" hidden>
+              <h1 tabindex="-1">這次想為了什麼？</h1>
+              <p class="lead">
+                選一個最接近的。影片開場的語氣會跟著改變。
+              </p>
+
+              <div
+                class="picker-grid"
+                id="occasionGrid"
+                role="radiogroup"
+                aria-label="這次想為了什麼"
+              >
+                <label class="picker-card">
+                  <input
+                    type="radio"
+                    name="occasion"
+                    value="christmas"
+                    checked
+                  />
+                  <span class="picker-top">
+                    <span class="picker-title">聖誕節</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">一起過一個溫暖的聖誕</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="occasion" value="birthday" />
+                  <span class="picker-top">
+                    <span class="picker-title">生日</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">讓今天多一個驚喜</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="occasion" value="anniversary" />
+                  <span class="picker-top">
+                    <span class="picker-title">週年紀念</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">記住一起走過的日子</span>
+                </label>
+
+                <label class="picker-card">
+                  <input type="radio" name="occasion" value="thanks" />
+                  <span class="picker-top">
+                    <span class="picker-title">想說謝謝</span>
+                    <span class="seal seal-small picker-check" aria-hidden="true"></span>
+                  </span>
+                  <span class="picker-blurb">把感謝好好說出口</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Step 3 -->
+            <section class="step" data-step="3" hidden>
+              <h1 tabindex="-1">選擇一個場景</h1>
+              <p class="lead">點一下喜歡的，之後也可以更改。</p>
+
+              <div class="scene-grid" id="sceneGrid">
+                <label class="scene-card">
+                  <input type="radio" name="scene" value="fireplace" checked />
+                  <span class="scene-top">
+                    <svg
+                      class="icon scene-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+                      />
+                    </svg>
+                    <span class="seal seal-small scene-check" aria-hidden="true">
+                      <svg
+                        class="icon seal-check"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="scene-title">壁爐旁</span>
+                  <span class="scene-blurb">火光和閃爍的聖誕樹</span>
+                </label>
+
+                <label class="scene-card">
+                  <input type="radio" name="scene" value="snow" />
+                  <span class="scene-top">
+                    <svg
+                      class="icon scene-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M2 12h20" />
+                      <path d="M12 2v20" />
+                      <path d="m20 16-4-4 4-4" />
+                      <path d="m4 8 4 4-4 4" />
+                      <path d="m16 4-4 4-4-4" />
+                      <path d="m8 20 4-4 4 4" />
+                    </svg>
+                    <span class="seal seal-small scene-check" aria-hidden="true">
+                      <svg
+                        class="icon seal-check"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="scene-title">雪中的小鎮</span>
+                  <span class="scene-blurb">雪花輕飄，街道燈火溫暖</span>
+                </label>
+
+                <label class="scene-card">
+                  <input type="radio" name="scene" value="tree" />
+                  <span class="scene-top">
+                    <svg
+                      class="icon scene-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <rect x="3" y="8" width="18" height="4" rx="1" />
+                      <path d="M12 8v13" />
+                      <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+                      <path
+                        d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"
+                      />
+                    </svg>
+                    <span class="seal seal-small scene-check" aria-hidden="true">
+                      <svg
+                        class="icon seal-check"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="scene-title">聖誕早晨</span>
+                  <span class="scene-blurb">樹下擺滿了包好的禮物</span>
+                </label>
+
+                <label class="scene-card">
+                  <input type="radio" name="scene" value="workshop" />
+                  <span class="scene-top">
+                    <svg
+                      class="icon scene-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" />
+                      <path d="m18 15 4-4" />
+                      <path
+                        d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"
+                      />
+                    </svg>
+                    <span class="seal seal-small scene-check" aria-hidden="true">
+                      <svg
+                        class="icon seal-check"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="scene-title">聖誕老人的工坊</span>
+                  <span class="scene-blurb">玩具、禮物和溫暖的燈光</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Step 4 -->
+            <section class="step" data-step="4" hidden>
+              <h1 tabindex="-1">這段影片，想怎麼說？</h1>
+              <p class="lead">
+                選幾個最接近的就好。不用打字，之後也可以回來改。
+              </p>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">影片裡想怎麼稱呼他？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input type="radio" name="address" value="dear" checked />
+                    <span class="choice-title">親愛的你</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="address" value="family" />
+                    <span class="choice-title">親愛的家人</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="address" value="friend" />
+                    <span class="choice-title">親愛的朋友</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="address" value="child" />
+                    <span class="choice-title">親愛的孩子</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="address" value="mom" />
+                    <span class="choice-title">親愛的媽媽</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="address" value="dad" />
+                    <span class="choice-title">親愛的爸爸</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">影片想留著什麼感覺？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input type="radio" name="tone" value="warm" checked />
+                    <span class="choice-title">溫柔地想念</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="tone" value="joyful" />
+                    <span class="choice-title">開心地慶祝</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="tone" value="quiet" />
+                    <span class="choice-title">靜靜地陪伴</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="tone" value="thanks" />
+                    <span class="choice-title">好好說謝謝</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">在你心裡，他是一個什麼樣的人？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input
+                      type="radio"
+                      name="personality"
+                      value="cheerful"
+                      checked
+                    />
+                    <span class="choice-title">總是笑笑的</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="personality" value="gentle" />
+                    <span class="choice-title">溫柔體貼</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="personality" value="steady" />
+                    <span class="choice-title">安靜可靠</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="personality" value="funny" />
+                    <span class="choice-title">幽默有趣</span>
+                  </label>
+                </div>
+              </fieldset>
+            </section>
+
+            <!-- Step 5 -->
+            <section class="step" data-step="5" hidden>
+              <h1 tabindex="-1">挑一些你們之間的小事</h1>
+              <p class="lead">
+                不用寫字，選最接近的就好。這些小細節，會讓影片更像你們。
+              </p>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">你們最常一起做什麼？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input type="radio" name="moment" value="meals" checked />
+                    <span class="choice-title">一起吃飯</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="moment" value="walk" />
+                    <span class="choice-title">一起散步</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="moment" value="tea" />
+                    <span class="choice-title">一起喝茶</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="moment" value="tv" />
+                    <span class="choice-title">一起看電視</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">你們之間有什麼小傳統？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input
+                      type="radio"
+                      name="tradition"
+                      value="holidays"
+                      checked
+                    />
+                    <span class="choice-title">一起過節</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="tradition" value="birthdays" />
+                    <span class="choice-title">一起慶生</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="tradition" value="travel" />
+                    <span class="choice-title">一起旅行</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="tradition" value="home" />
+                    <span class="choice-title">一起布置家裡</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">哪個地方最有你們的回憶？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input type="radio" name="place" value="home" checked />
+                    <span class="choice-title">家裡</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="place" value="hometown" />
+                    <span class="choice-title">老家</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="place" value="park" />
+                    <span class="choice-title">公園</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="place" value="sea" />
+                    <span class="choice-title">海邊</span>
+                  </label>
+                </div>
+              </fieldset>
+            </section>
+
+            <!-- Step 6 -->
+            <section class="step" data-step="6" hidden>
+              <h1 tabindex="-1">把心意留下來</h1>
+              <p class="lead">
+                最後，選幾句想留給他的話。影片會用溫暖的聲音說出來。
+              </p>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">最想謝謝他什麼？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input
+                      type="radio"
+                      name="thanks"
+                      value="company"
+                      checked
+                    />
+                    <span class="choice-title">謝謝你一直陪著我</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="thanks" value="care" />
+                    <span class="choice-title">謝謝你照顧我</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="thanks" value="support" />
+                    <span class="choice-title">謝謝你支持我</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="thanks" value="patience" />
+                    <span class="choice-title">謝謝你包容我</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">想送給他什麼祝福？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input type="radio" name="wish" value="health" checked />
+                    <span class="choice-title">希望你健康</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="wish" value="happy" />
+                    <span class="choice-title">希望你快樂</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="wish" value="peace" />
+                    <span class="choice-title">希望你平安</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="wish" value="ease" />
+                    <span class="choice-title">希望你順心</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="choice-group">
+                <legend class="choice-label">最後想留下什麼畫面？</legend>
+                <div class="choice-grid">
+                  <label class="choice-card">
+                    <input type="radio" name="ending" value="smile" checked />
+                    <span class="choice-title">一起笑</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="ending" value="hug" />
+                    <span class="choice-title">一個擁抱</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="ending" value="lights" />
+                    <span class="choice-title">溫暖的燈光</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="ending" value="snow" />
+                    <span class="choice-title">窗外的雪</span>
+                  </label>
+                </div>
+              </fieldset>
+            </section>
+
+            <!-- Step 7 -->
+            <section class="step" data-step="7" hidden>
+              <h1 tabindex="-1">加入你的照片</h1>
+              <p class="lead">
+                我們會讓照片在影片中動起來。這一步是選填的。
+              </p>
+
+              <ul class="photo-list" id="photoList"></ul>
+
+              <label
+                class="upload-card"
+                id="photoBtn"
+                for="photoInput"
+                tabindex="0"
+                role="button"
+              >
+                <svg
+                  class="icon upload-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M16 5h6" />
+                  <path d="M19 2v6" />
+                  <path
+                    d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.5"
+                  />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                  <circle cx="9" cy="9" r="2" />
+                </svg>
+                <span class="upload-title" id="photoBtnText">加入照片</span>
+                <span class="upload-sub">點一下，從手機或電腦選擇照片</span>
+              </label>
+              <input
+                id="photoInput"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                hidden
+              />
+
+              <p class="hint" id="photoHint">最多 3 張照片</p>
+              <p class="field-error" id="photoError" hidden></p>
+            </section>
+
+            <!-- Step 8 -->
+            <section class="step" data-step="8" hidden>
+              <h1 tabindex="-1">準備好製作影片了嗎？</h1>
+              <p class="lead">請確認以下內容是否正確。</p>
+
+              <dl class="summary">
+                <div>
+                  <dt>送給</dt>
+                  <dd id="summaryRecipient"></dd>
+                </div>
+                <div>
+                  <dt>場合</dt>
+                  <dd id="summaryOccasion"></dd>
+                </div>
+                <div>
+                  <dt>場景</dt>
+                  <dd id="summaryScene"></dd>
+                </div>
+                <div>
+                  <dt>影片的感覺</dt>
+                  <dd id="summaryStyle"></dd>
+                </div>
+                <div>
+                  <dt>你們之間</dt>
+                  <dd id="summaryTogether"></dd>
+                </div>
+                <div>
+                  <dt>想說的話</dt>
+                  <dd id="summaryWords"></dd>
+                </div>
+                <div>
+                  <dt>照片</dt>
+                  <dd id="summaryPhotos"></dd>
+                </div>
+              </dl>
+
+              <p class="hint">
+                製作影片通常需要 3 到 15 分鐘。請保持這個頁面開啟，直到影片完成。
+              </p>
+            </section>
+
+            <nav class="nav" aria-label="製作步驟">
+              <button type="button" class="btn btn-secondary" id="backBtn" hidden>
+                上一步
+              </button>
+              <button type="submit" class="btn btn-primary" id="nextBtn">下一步</button>
+            </nav>
+          </form>
+        </section>
+
+        <!-- ============ PAYWALL ============ -->
+        <section id="paywall" hidden aria-labelledby="paywallTitle">
+          <p class="paywall-eyebrow">最後一步</p>
+          <h1 id="paywallTitle" tabindex="-1">解鎖你的影片</h1>
+          <p class="lead">付款後，我們會立刻開始製作你的影片。</p>
+
+          <div class="paywall-plan">
+            <div class="paywall-plan-top">
+              <span class="paywall-plan-title" id="paywallPlanTitle">一段專屬影片</span>
+              <span class="paywall-price" id="paywallPrice">—</span>
+            </div>
+            <ul class="paywall-list">
+              <li>用你的照片和祝福製作的影片</li>
+              <li>附上溫暖的中文旁白</li>
+              <li>可以下載，也可以傳給家人</li>
+            </ul>
+          </div>
+
+          <p class="field-error" id="paywallError" hidden></p>
+
+          <div class="actions paywall-actions">
+            <button type="button" class="btn btn-primary" id="payBtn" disabled>
+              正在載入…
+            </button>
+            <button type="button" class="btn btn-secondary" id="paywallBackBtn">
+              回去修改
+            </button>
+          </div>
+
+          <p class="hint">
+            付款由 RevenueCat 安全處理。付款完成後，請留在這個頁面，直到影片做好。
+          </p>
+
+          <details class="paywall-account" id="promoDetails">
+            <summary>有優惠碼？</summary>
+
+            <div class="paywall-account-body">
+              <p class="hint">
+                輸入優惠碼，就能免費製作一段影片。每個帳號只能用一次。
+              </p>
+
+              <p class="field-error" id="promoError" hidden></p>
+
+              <label class="restore-label" for="promoInput">優惠碼</label>
+              <input
+                class="restore-input"
+                id="promoInput"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="FREE2026"
+              />
+
+              <div class="actions paywall-actions">
+                <button type="button" class="btn btn-primary" id="promoBtn">
+                  兌換
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <details class="paywall-account">
+            <summary id="paywallAccountSummary">已經買過？用還原碼取回額度</summary>
+
+            <div class="paywall-account-body">
+              <p class="hint">
+                換手機或換瀏覽器時，輸入還原碼，就能取回你已購買的影片額度。
+              </p>
+
+              <p class="restore-code">
+                <span class="restore-code-label">你的還原碼</span>
+                <span class="restore-code-value" id="restoreCodeValue">—</span>
+                <button type="button" class="link-btn" id="copyCodeBtn">
+                  複製
+                </button>
+              </p>
+
+              <p class="field-error" id="restoreError" hidden></p>
+
+              <label class="restore-label" for="restoreCodeInput">
+                輸入還原碼
+              </label>
+              <input
+                class="restore-input"
+                id="restoreCodeInput"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="XXXX-XXXX-XXXX"
+              />
+
+              <div class="actions paywall-actions">
+                <button type="button" class="btn btn-primary" id="restoreBtn">
+                  取回額度
+                </button>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- ============ MAKING THE VIDEO ============ -->
+        <section id="generating" hidden aria-labelledby="generatingTitle">
+          <div class="spinner" aria-hidden="true"></div>
+          <h1 id="generatingTitle" tabindex="-1">正在製作影片</h1>
+          <p class="lead" id="stageText" aria-live="polite">正在製作影片…</p>
+          <p class="hint">通常需要 3 到 15 分鐘。請保持這個頁面開啟。</p>
+          <p class="tip" id="tipText"></p>
+        </section>
+
+        <!-- ============ DONE ============ -->
+        <section id="result" hidden aria-labelledby="resultTitle">
+          <span class="seal seal-large" aria-hidden="true">
+            <svg
+              class="icon seal-check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <h1 id="resultTitle" tabindex="-1">你的影片完成了</h1>
+          <div class="video-frame">
+            <video id="player" controls playsinline preload="metadata"></video>
+          </div>
+          <p class="narration" id="narrationText" hidden></p>
+          <p class="hint">下載後就能保存，也可以傳給家人。</p>
+          <div class="actions">
+            <a class="btn btn-primary" id="downloadLink" href="#">下載影片</a>
+            <button type="button" class="btn btn-secondary" id="restartBtn">
+              再做一段影片
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ PROBLEM ============ -->
+        <section id="failure" hidden aria-labelledby="failureTitle">
+          <span class="failure-mark" aria-hidden="true">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+          </span>
+          <h1 id="failureTitle" tabindex="-1">影片沒有完成</h1>
+          <p class="lead" id="failureText">出了點問題，請再試一次。</p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="retryBtn">再試一次</button>
+            <button type="button" class="btn btn-secondary" id="startOverBtn">
+              重新開始
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section class="scene-carousel" aria-labelledby="sceneCarouselTitle" hidden>
+        <div class="scene-carousel-head">
+          <div>
+            <h2 class="scene-carousel-title" id="sceneCarouselTitle">
+              更多聖誕場景
+            </h2>
+            <p class="scene-carousel-note">先看看，之後再選。</p>
+          </div>
+          <div class="carousel-nav">
+            <button
+              type="button"
+              class="carousel-toggle"
+              id="carouselToggle"
+              aria-label="暫停自動播放"
+              hidden
+            >
+              <svg
+                class="icon carousel-icon-pause"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 6v12M15 6v12" />
+              </svg>
+              <svg
+                class="icon carousel-icon-play"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 6l9 6-9 6Z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="carousel-arrow"
+              id="carouselPrev"
+              aria-label="上一個場景"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="carousel-arrow"
+              id="carouselNext"
+              aria-label="下一個場景"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <ul
+          class="carousel-track"
+          id="carouselTrack"
+          tabindex="0"
+          aria-label="聖誕場景圖片"
+        >
+          <li class="carousel-slide">
+            <figure class="carousel-card">
+              <div class="carousel-picture" aria-hidden="true">
+                <img
+                  src="/examples/fireplace.jpg"
+                  alt=""
+                  width="400"
+                  height="300"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>壁爐旁</figcaption>
+            </figure>
+          </li>
+
+          <li class="carousel-slide">
+            <figure class="carousel-card">
+              <div class="carousel-picture" aria-hidden="true">
+                <img
+                  src="/examples/snow.jpg"
+                  alt=""
+                  width="400"
+                  height="300"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>雪中的小鎮</figcaption>
+            </figure>
+          </li>
+
+          <li class="carousel-slide">
+            <figure class="carousel-card">
+              <div class="carousel-picture" aria-hidden="true">
+                <img
+                  src="/examples/christmas-morning.jpg"
+                  alt=""
+                  width="400"
+                  height="300"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>聖誕早晨</figcaption>
+            </figure>
+          </li>
+
+          <li class="carousel-slide">
+            <figure class="carousel-card">
+              <div class="carousel-picture" aria-hidden="true">
+                <img
+                  src="/examples/santas-workshop.jpg"
+                  alt=""
+                  width="400"
+                  height="300"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>聖誕老人的工坊</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>用愛為佳節製作。</p>
+      <p>你的照片只會用來製作這段影片。</p>
+    </footer>
+
+    <noscript>
+      <p class="noscript">
+        這個頁面需要開啟 JavaScript 才能使用。請開啟它，或請人協助你。
+      </p>
+    </noscript>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@revenuecat/purchases-js@1.82.0/dist/Purchases.umd.js"
+      defer
+    ></script>
+    <script src="/app.js" defer></script>
+    <script src="/snow.js" defer></script>
+  </body>
+</html>
